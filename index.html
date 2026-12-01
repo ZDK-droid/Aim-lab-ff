@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101319">
+<meta name="description" content="Entrenamiento de reacción, precisión y registro de sensibilidad.">
+<meta name="application-name" content="AIM LAB FF">
+<title>AIM LAB FF · Competitive Training 0.7</title>
+<style>
+:root{
+ --bg:#090c0f;--panel:#11171b;--panel2:#171f23;--line:#27343a;
+ --txt:#f2f7f5;--muted:#91a19d;--accent:#b7ff38;--accent2:#62e6b5;
+ --warn:#ffca70;--radius:20px;--shadow:0 18px 50px #0008
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ margin:0;min-height:100vh;color:var(--txt);
+ background:radial-gradient(ellipse at 82% -8%,#23433455 0,transparent 34%),
+ radial-gradient(ellipse at 0% 35%,#1a2b3155 0,transparent 32%),var(--bg);
+ font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+ letter-spacing:.005em
+}
+button,select,input{font:inherit}
+main{max-width:900px;margin:auto;padding:24px 18px 54px}
+.hero{position:relative;padding:25px 4px 25px;overflow:hidden}
+.hero:after{content:"";position:absolute;width:210px;height:210px;right:-65px;top:-85px;border:1px solid #b7ff3825;border-radius:50%;box-shadow:0 0 0 25px #b7ff3808,0 0 0 52px #b7ff3805;pointer-events:none}
+.brand{display:inline-flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.24em;color:var(--accent);font-weight:900}
+.brand:before{content:"";width:8px;height:8px;border-radius:2px;background:var(--accent);box-shadow:0 0 15px #b7ff38}
+.hero h1{font-size:clamp(37px,8vw,58px);line-height:.98;letter-spacing:-.055em;margin:15px 0 13px;font-weight:900}
+.hero h1 br{display:block}
+.hero p{color:var(--muted);margin:0;max-width:520px;font-size:14px}
+nav{display:flex;gap:7px;position:sticky;top:0;z-index:5;padding:10px 0 13px;background:#090c0feF;backdrop-filter:blur(18px);overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button,.btn{
+ border:1px solid var(--line);background:#141b1f;color:#c8d4d0;padding:11px 15px;
+ border-radius:12px;font-weight:750;white-space:nowrap;transition:transform .16s,border-color .16s,background .16s;
+ cursor:pointer
+}
+nav button{font-size:13px;flex:1}
+nav button.active,.btn.primary{background:var(--accent);color:#11170a;border-color:var(--accent);box-shadow:0 5px 22px #b7ff3820}
+button:active{transform:scale(.98)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
+.btn:not(.primary):hover,nav button:not(.active):hover{border-color:#65766e;background:#1b2528}
+section{display:none;animation:rise .24s ease}
+section.active{display:block}
+@keyframes rise{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.card{
+ background:linear-gradient(145deg,#151d20 0%,#101619 75%);
+ border:1px solid #2a393d;border-radius:var(--radius);padding:20px;margin:13px 0;
+ box-shadow:var(--shadow);position:relative;overflow:hidden
+}
+.card:before{content:"";position:absolute;left:20px;right:20px;top:0;height:1px;background:linear-gradient(90deg,transparent,#b7ff3844,transparent)}
+h2{font-size:19px;line-height:1.2;letter-spacing:-.025em;margin:0 0 8px;font-weight:850}
+h3{font-size:14px;letter-spacing:.01em;margin:0 0 12px}
+p.muted{color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 15px}
+.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.value{color:var(--accent);font-weight:850;font-variant-numeric:tabular-nums}
+.status-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.08em}
+.status-pill.on{color:var(--accent);border-color:#b7ff3870;background:#b7ff3810}
+.field{padding:13px 0;border-bottom:1px solid #273438}
+.field:last-child{border:0}
+input[type=range]{width:100%;accent-color:var(--accent);margin:13px 0 5px;cursor:pointer}
+input[type=text],select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#0c1215;color:var(--txt);margin-top:8px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.statgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0}
+.stat{background:linear-gradient(145deg,#182226,#101619);border:1px solid #2b3a3d;border-radius:15px;padding:13px;min-width:0}
+.stat .small{font-size:10px;text-transform:uppercase;letter-spacing:.09em;font-weight:800}
+.stat b{display:block;font-size:clamp(20px,5vw,27px);line-height:1.2;color:var(--accent);margin-top:6px;font-weight:900;font-variant-numeric:tabular-nums}
+#arena{height:340px;position:relative;overflow:hidden;border-radius:17px;background:radial-gradient(ellipse at 50% 45%,#263a37 0%,#111b1d 48%,#0a1013 100%);border:1px solid #3b514b;touch-action:manipulation}
+#arena:before{content:"";position:absolute;inset:0;opacity:.22;background-image:linear-gradient(#9ab5a411 1px,transparent 1px),linear-gradient(90deg,#9ab5a411 1px,transparent 1px);background-size:28px 28px;pointer-events:none}
+#target{position:absolute;width:54px;height:54px;border-radius:50%;border:4px solid #eaffd5;background:radial-gradient(circle at 35% 30%,#fff,#b7ff38 38%,#4e9d18 78%);box-shadow:0 0 0 7px #b7ff3818,0 0 26px #b7ff3888;display:none;touch-action:manipulation;z-index:1}
+@keyframes aimDrift{from{transform:translate(0,0)}to{transform:translate(12px,-8px)}}
+#start{margin-top:12px;min-height:48px}
+.notice{border:1px solid #72572b;border-left:3px solid var(--warn);padding:12px 14px;background:#241f16;border-radius:12px;color:#f4dfb9;font-size:12px;line-height:1.55}
+.assist-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.assist-tile{background:#0d1417;border:1px solid var(--line);border-radius:14px;padding:14px}
+.sim-arena{height:230px;position:relative;overflow:hidden;border-radius:16px;background:radial-gradient(circle at center,#263a37,#0b1215);border:1px solid #354943;margin-top:14px}
+.sim-target{position:absolute;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#b7ff38 40%,#398e20 80%);box-shadow:0 0 22px #b7ff3899;left:50%;top:50%;transform:translate(-50%,-50%)}
+.sim-reticle{position:absolute;width:76px;height:76px;border:2px solid var(--accent);border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 18px #b7ff3866;pointer-events:none;opacity:.25;transition:opacity .2s,width .2s,height .2s}
+.sim-arena.sim-on .sim-reticle{opacity:1}
+.sim-arena.sim-on .sim-target{animation:simMove 2.8s ease-in-out infinite alternate}
+.sim-arena.sim-on .sim-reticle{animation:reticlePulse 1.5s ease-in-out infinite alternate}
+@keyframes simMove{from{left:24%;top:32%}to{left:76%;top:68%}}
+@keyframes reticlePulse{from{width:68px;height:68px}to{width:92px;height:92px}}
+.recommendation{background:#0d1417;border:1px solid #2c3d3d;border-radius:14px;padding:14px;margin-top:12px;line-height:1.55;font-size:13px}
+footer{padding:25px 5px 0;color:#71817d;font-size:11px;letter-spacing:.03em}
+@media(min-width:700px){main{padding-top:34px}.hero{padding:32px 5px 30px}.card{padding:24px}.statgrid{gap:12px}.stat{padding:16px}}
+@media(max-width:420px){main{padding:16px 12px 38px}.hero{padding-top:18px}.card{padding:16px;border-radius:17px}.statgrid{gap:7px}.stat{padding:10px}.stat b{font-size:20px}nav{gap:5px}nav button{padding:10px 11px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+:root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
+body{padding-top:var(--safe-top);padding-bottom:var(--safe-bottom);-webkit-tap-highlight-color:transparent}
+button,input{font:inherit}
+button{touch-action:manipulation}
+</style>
+</head>
+<body>
+<main>
+ <div class="hero"><div class="brand">AIM LAB <span style="color:#71817d">/</span> FF&nbsp;&nbsp; <span style="color:#71817d;letter-spacing:.12em">COMPETITIVE TRAINING</span></div><h1>Entrená.<br><span style="color:var(--accent)">Dominá.</span><br>Mejorá.</h1><p>Tu espacio de entrenamiento, análisis y control de sensibilidad. Cada sesión cuenta.</p></div>
+ <nav><button class="active" data-tab="profile">Perfil</button><button data-tab="trainer">Entrenador</button><button data-tab="assistant">Smart Lab</button><button data-tab="results">Resultados</button></nav>
+
+ <section id="profile" class="active">
+  <div class="card">
+   <div class="row"><h2>Tu dispositivo</h2><span class="value">MOTO E15</span></div>
+   <p class="muted">Perfil de referencia. Estos valores son notas personales para probar dentro del juego; la app no cambia la sensibilidad automáticamente.</p>
+   <div class="field"><div class="row"><label for="name">Nombre del perfil</label><span class="small">Guardado en este teléfono</span></div><input id="name" type="text" value="Moto E15 · Base"></div>
+   <div id="sliders"></div>
+   <div class="actions"><button class="btn primary" id="save">Guardar perfil</button><button class="btn" id="reset">Restablecer</button></div>
+   <p id="saved" class="small" aria-live="polite"></p>
+  </div>
+  <div class="notice">No modifica Free Fire, no toca memoria del juego, no automatiza disparos y no promete evitar baneos. Usá los valores como registro y ajustalos manualmente.</div>
+ </section>
+
+ <section id="trainer">
+  <div class="card">
+   <h2>Prueba de reacción y toque</h2>
+   <p class="muted">Cuando aparezca el objetivo, tocá el círculo lo más rápido posible. Es un ejercicio de coordinación, no una simulación exacta del apuntado de Free Fire.</p>
+   <div class="statgrid"><div class="stat"><span class="small">Objetivos</span><b id="attempts">0</b></div><div class="stat"><span class="small">Aciertos</span><b id="hits">0</b></div><div class="stat"><span class="small">Fallos</span><b id="misses">0</b></div><div class="stat"><span class="small">Precisión</span><b id="accuracy">—</b></div><div class="stat"><span class="small">Reacción media</span><b id="avg">—</b></div></div>
+    <div class="field">
+    <label for="trainingMode">Tipo de entrenamiento</label>
+    <select id="trainingMode" style="width:100%;margin-top:8px;padding:12px;border-radius:10px;border:1px solid var(--line);background:#111720;color:var(--txt)">
+     <option value="precision">Precisión · objetivo pequeño</option>
+     <option value="reaction">Reacción · objetivo grande y rápido</option>
+     <option value="mixed" selected>Mixto · tamaños y tiempos variables</option>
+     <option value="smart">Smart · dificultad adaptativa</option>
+    </select>
+    <p id="modeInfo" class="small">Alterna objetivos de distintos tamaños y ventanas de reacción.</p>
+   </div>
+   <p class="small">Si no tocás el objetivo antes de que termine su tiempo, cuenta como fallo. Cada serie tiene 15 objetivos.</p>
+   <div id="arena" aria-label="Zona de entrenamiento"><div id="target" role="button" aria-label="Objetivo"></div></div>
+   <div class="actions"><button class="btn primary" id="start">Iniciar serie de 15 objetivos</button><button class="btn" id="stop" disabled>Terminar serie</button></div>
+   <p id="trainerMsg" class="small" aria-live="polite">Preparado. Tocá iniciar.</p>
+  </div>
+ </section>
+
+ <section id="assistant">
+  <div class="card">
+   <div class="row"><h2>AIM ASSIST SIMULATOR</h2><span id="simStatus" class="status-pill">SIMULACIÓN APAGADA</span></div>
+   <p class="muted">Demostración visual dentro de AIM LAB. La retícula y el movimiento solo existen en esta pantalla: no se conectan con Free Fire ni cambian su apuntado.</p>
+   <div id="simArena" class="sim-arena"><div class="sim-target"></div><div class="sim-reticle"></div></div>
+   <div class="actions"><button class="btn primary" id="toggleSim">Activar simulación visual</button></div>
+   <p class="small">La animación es decorativa y sirve para practicar seguimiento visual. No representa asistencia aplicada al juego.</p>
+  </div>
+  <div class="card">
+   <h2>SMART TRAINING</h2>
+   <p class="muted">Ajusta el siguiente ejercicio según tu última serie registrada. No cambia parámetros del juego.</p>
+   <div class="assist-grid"><div class="assist-tile"><span class="small">Última precisión</span><b class="value" id="smartAccuracy">—</b></div><div class="assist-tile"><span class="small">Última reacción</span><b class="value" id="smartReaction">—</b></div></div>
+   <div class="recommendation" id="smartAdvice">Completá una serie para que el entrenador pueda ajustar la dificultad.</div>
+   <div class="actions"><button class="btn" id="smartStart">Iniciar entrenamiento adaptativo</button></div>
+  </div>
+  <div class="card">
+   <h2>SENSITIVITY OPTIMIZER</h2>
+   <p class="muted">Convierte tus resultados en un plan de prueba manual. AIM LAB no puede leer ni modificar la sensibilidad dentro de Free Fire.</p>
+   <div class="recommendation" id="optimizerAdvice">Todavía no hay datos suficientes. Completá una serie de entrenamiento.</div>
+   <div class="actions"><button class="btn" id="makeRecommendation">Analizar mis resultados</button></div>
+  </div>
+  <div class="notice">Transparencia: esta versión no accede a Free Fire, no modifica archivos o memoria, no superpone controles sobre el juego y no automatiza acciones. Las recomendaciones se prueban manualmente dentro del campo de entrenamiento.</div>
+ </section>
+
+ <section id="results">
+  <div class="card"><h2>Resumen de entrenamiento</h2><div class="statgrid"><div class="stat"><span class="small">Series</span><b id="sessions">0</b></div><div class="stat"><span class="small">Aciertos</span><b id="totalHits">0</b></div><div class="stat"><span class="small">Precisión total</span><b id="totalAccuracy">—</b></div><div class="stat"><span class="small">Mejor media</span><b id="best">—</b></div></div><h3 style="margin-top:18px">Últimas sesiones</h3><div id="history" class="small">Todavía no hay sesiones guardadas.</div><p class="muted">Los resultados se guardan localmente en este navegador. No se envían a ningún servidor.</p><button class="btn" id="clear">Borrar resultados</button></div>
+ </section>
+ <footer>AIM LAB FF · BUILD 0.7 · Sin conexión ni cuenta. Los datos se guardan solo en el almacenamiento local del navegador.</footer>
+</main>
+<script>
+const labels=["General","Punto rojo","Mira 2×","Mira 4×","Mira francotirador","Cámara libre"];
+const defaults=[95,90,85,80,50,65];
+const sliders=document.getElementById('sliders');
+function readJSON(key,fallback){try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):fallback;}catch(e){return fallback;}}
+function readNumber(key,fallback=0){try{const n=Number(localStorage.getItem(key));return Number.isFinite(n)&&n>=0?n:fallback;}catch(e){return fallback;}}
+function writeStore(key,value){try{localStorage.setItem(key,value);return true;}catch(e){return false;}}
+function removeStore(key){try{localStorage.removeItem(key);}catch(e){}}
+let profile=readJSON('aimlab-profile',null)||{name:'Moto E15 · Base',values:[...defaults]};
+if(!profile||!Array.isArray(profile.values))profile={name:'Moto E15 · Base',values:[...defaults]};
+profile.values=defaults.map((v,i)=>Number.isFinite(Number(profile.values[i]))?Math.max(0,Math.min(200,Number(profile.values[i]))):v);
+profile.name=typeof profile.name==='string'?profile.name:'Moto E15 · Base';
+document.getElementById('name').value=profile.name;
+function renderSliders(){sliders.innerHTML='';labels.forEach((label,i)=>{let v=profile.values[i]??defaults[i];let d=document.createElement('div');d.className='field';d.innerHTML=`<div class="row"><label>${label}</label><span class="value" id="v${i}">${v}</span></div><input type="range" min="0" max="200" step="1" value="${v}" id="s${i}">`;sliders.appendChild(d);d.querySelector('input').addEventListener('input',e=>{profile.values[i]=+e.target.value;document.getElementById('v'+i).textContent=e.target.value})})}
+renderSliders();
+document.getElementById('save').onclick=()=>{profile.name=document.getElementById('name').value.trim()||'Mi perfil';writeStore('aimlab-profile',JSON.stringify(profile));document.getElementById('saved').textContent='Perfil guardado en este dispositivo.'};
+document.getElementById('reset').onclick=()=>{profile={name:'Moto E15 · Base',values:[...defaults]};document.getElementById('name').value=profile.name;renderSliders();removeStore('aimlab-profile');document.getElementById('saved').textContent='Valores base restaurados.'};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===b.dataset.tab))});
+let attempts=0,hits=0,misses=0,times=[],remaining=0,shownAt=0,timer=null,active=false;
+let sessions=readNumber('aimlab-sessions');
+let totalHits=readNumber('aimlab-v2-hits');
+let totalAttempts=readNumber('aimlab-attempts');
+let best=readNumber('aimlab-best');
+let history=readJSON('aimlab-history',[]);
+if(!Array.isArray(history))history=[];
+history=history.filter(x=>x&&typeof x==='object').slice(0,10);
+let currentMode='mixed';
+let smartOverride=false;
+const target=document.getElementById('target'),arena=document.getElementById('arena'),msg=document.getElementById('trainerMsg');
+const modeSelect=document.getElementById('trainingMode');
+const modeInfo=document.getElementById('modeInfo');
+const modeNames={precision:'Precisión',reaction:'Reacción',mixed:'Mixto',smart:'Smart adaptativo'};
+
+modeSelect.addEventListener('change',()=>{
+  const descriptions={
+    precision:'Objetivos pequeños (38 px) con más tiempo para priorizar la exactitud.',
+    reaction:'Objetivos grandes (68 px) con menos tiempo para exigir reacción rápida.',
+    mixed:'Alterna tamaños de 38 a 68 px y ventanas de 1,0 a 1,8 segundos.',
+    smart:'Adapta tamaño y tiempo según tu última serie guardada.'
+  };
+  modeInfo.textContent=descriptions[modeSelect.value];
+});
+
+function update(){
+  document.getElementById('attempts').textContent=attempts;
+  document.getElementById('hits').textContent=hits;
+  document.getElementById('misses').textContent=misses;
+  document.getElementById('avg').textContent=times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length)+' ms':'—';
+  document.getElementById('accuracy').textContent=attempts?Math.round(hits/attempts*100)+'%':'—';
+}
+function finishSeries(){
+  active=false;
+  clearTimeout(timer);
+  target.style.display='none';
+  const avg=times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):0;
+  const accuracy=attempts?Math.round(hits/attempts*100):0;
+  sessions++;
+  totalHits+=hits;
+  totalAttempts+=attempts;
+  if(avg&&(!best||avg<best))best=avg;
+  history.unshift({date:new Date().toLocaleString(),mode:modeNames[currentMode],hits,misses,accuracy,avg});
+  history=history.slice(0,10);
+  writeStore('aimlab-sessions',String(sessions));
+  writeStore('aimlab-v2-hits',String(totalHits));
+  writeStore('aimlab-attempts',String(totalAttempts));
+  writeStore('aimlab-best',String(best));
+  writeStore('aimlab-history',JSON.stringify(history));
+  msg.textContent=`Serie terminada (${modeNames[currentMode]}): ${hits}/15 aciertos, ${misses} fallos. Precisión: ${accuracy}%. Media de reacción: ${avg||'—'} ms.`;
+  refreshResults();
+  refreshSmartPanel();
+  modeSelect.disabled=false;
+  document.getElementById('start').disabled=false;
+  document.getElementById('stop').disabled=true;
+}
+function nextTarget(){
+  clearTimeout(timer);
+  if(!active)return;
+  if(remaining<=0){finishSeries();return;}
+  remaining--;
+  let size,visibleTime;
+  if(currentMode==='precision'){size=38;visibleTime=2200;}
+  else if(currentMode==='reaction'){size=68;visibleTime=1000;}
+  else if(currentMode==='smart'){
+    const last=history[0];
+    const accuracy=last?last.accuracy:0;
+    const avg=last?last.avg:0;
+    const harder=last && accuracy>=85 && avg>0 && avg<=550;
+    size=harder?(Math.random()<0.5?32:38):(Math.random()<0.5?48:58);
+    visibleTime=harder?1050:1750;
+  }
+  else {size=Math.random()<0.5?38:68;visibleTime=1000+Math.random()*800;}
+  if(currentMode==='precision'){target.style.animation='none';}
+  else {
+    target.style.animationName='aimDrift';
+    target.style.animationTimingFunction='linear';
+    target.style.animationIterationCount='infinite';
+    target.style.animationDuration=(currentMode==='reaction'?0.45:(currentMode==='smart'?0.65:0.45+Math.random()*0.45))+'s';
+  }
+  target.style.width=size+'px';
+  target.style.height=size+'px';
+  const maxX=Math.max(0,arena.clientWidth-size-32);
+  const maxY=Math.max(0,arena.clientHeight-size-32);
+  target.style.left=(10+Math.random()*maxX)+'px';
+  target.style.top=(10+Math.random()*maxY)+'px';
+  target.style.display='block';
+  shownAt=performance.now();
+  attempts++;
+  update();
+  timer=setTimeout(()=>{
+    if(!active)return;
+    misses++;
+    target.style.display='none';
+    update();
+    msg.textContent='Se acabó el tiempo. ¡Seguimos!';
+    timer=setTimeout(nextTarget,280);
+  },visibleTime);
+}
+document.getElementById('stop').onclick=()=>{
+  if(!active)return;
+  active=false;clearTimeout(timer);target.style.display='none';
+  modeSelect.disabled=false;
+  document.getElementById('start').disabled=false;
+  document.getElementById('stop').disabled=true;
+  msg.textContent='Serie interrumpida. No se guardó en el historial.';
+};
+target.onclick=e=>{
+  e.stopPropagation();
+  if(!active||target.style.display==='none')return;
+  clearTimeout(timer);
+  times.push(performance.now()-shownAt);
+  hits++;
+  target.style.display='none';
+  update();
+  timer=setTimeout(nextTarget,280);
+};
+document.getElementById('start').onclick=()=>{
+  clearTimeout(timer);
+  active=true;
+  document.getElementById('start').disabled=true;
+  document.getElementById('stop').disabled=false;
+  currentMode=smartOverride?'smart':modeSelect.value;
+  smartOverride=false;
+  modeSelect.disabled=true;
+  attempts=0;hits=0;misses=0;times=[];remaining=15;
+  target.style.display='none';
+  update();
+  msg.textContent=`Entrenamiento ${modeNames[currentMode]} iniciado. ¡Vamos!`;
+  nextTarget();
+};
+function refreshResults(){
+  document.getElementById('sessions').textContent=sessions;
+  document.getElementById('totalHits').textContent=totalHits;
+  document.getElementById('totalAccuracy').textContent=totalAttempts?Math.round(totalHits/totalAttempts*100)+'%':'—';
+  document.getElementById('best').textContent=best?best+' ms':'—';
+  const historyEl=document.getElementById('history');
+  historyEl.replaceChildren();
+  if(!history.length){historyEl.textContent='Todavía no hay sesiones guardadas.';}
+  else history.forEach(item=>{
+    const wrap=document.createElement('div');wrap.className='field';
+    const row=document.createElement('div');row.className='row';
+    const mode=document.createElement('b');mode.textContent=String(item.mode||'Entrenamiento');
+    const accuracy=document.createElement('span');accuracy.className='value';accuracy.textContent=(Number(item.accuracy)||0)+'%';
+    const detail=document.createElement('div');
+    detail.textContent=`${String(item.date||'Fecha desconocida')} · ${Number(item.hits)||0}/15 aciertos · ${Number(item.misses)||0} fallos · ${Number(item.avg)||'—'} ms`;
+    row.append(mode,accuracy);wrap.append(row,detail);historyEl.append(wrap);
+  });
+}
+refreshResults();
+function refreshSmartPanel(){
+  const last=history[0];
+  document.getElementById('smartAccuracy').textContent=last?last.accuracy+'%':'—';
+  document.getElementById('smartReaction').textContent=last&&last.avg?last.avg+' ms':'—';
+  document.getElementById('smartAdvice').textContent=!last?'Completá una serie para que el entrenador pueda ajustar la dificultad.':last.accuracy>=85?'Buen control en la última serie. La próxima sesión adaptativa usará objetivos algo más pequeños y ventanas más cortas.': 'Vamos a priorizar el control: la próxima sesión adaptativa usará objetivos más grandes y más tiempo para cada toque.';
+}
+refreshSmartPanel();
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden && active){
+    active=false;clearTimeout(timer);target.style.display='none';
+    modeSelect.disabled=false;
+    document.getElementById('start').disabled=false;
+    document.getElementById('stop').disabled=true;
+    msg.textContent='Entrenamiento pausado al salir de la aplicación. La serie no se guardó.';
+  }
+});
+document.getElementById('toggleSim').onclick=()=>{
+  const arena=document.getElementById('simArena');
+  const on=arena.classList.toggle('sim-on');
+  document.getElementById('simStatus').textContent=on?'SIMULACIÓN VISUAL ACTIVA':'SIMULACIÓN APAGADA';
+  document.getElementById('simStatus').classList.toggle('on',on);
+  document.getElementById('toggleSim').textContent=on?'Desactivar simulación visual':'Activar simulación visual';
+};
+document.getElementById('smartStart').onclick=()=>{
+  smartOverride=true;
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab==='trainer'));
+  document.querySelectorAll('section').forEach(x=>x.classList.toggle('active',x.id==='trainer'));
+  document.getElementById('start').click();
+};
+document.getElementById('makeRecommendation').onclick=()=>{
+  const last=history[0];
+  const out=document.getElementById('optimizerAdvice');
+  if(!last){out.textContent='Todavía no hay resultados. Completá una serie y volvé a analizar.';return;}
+  if(last.accuracy<75){out.textContent='Prioridad: estabilidad y control. Conservá tu sensibilidad actual y probá reducir General o Punto rojo solo 2–3 puntos. Hacé una prueba en el campo de entrenamiento y compará; si empeora, revertí el cambio.';}
+  else if(last.accuracy>=90 && last.avg && last.avg<500){out.textContent='Tu última serie fue consistente. No cambies todo por cambiar: mantené el perfil actual y probá como máximo un ajuste de 1–2 puntos. Compará varias sesiones antes de decidir.';}
+  else {out.textContent='Hacé una prueba controlada: mantené cuatro valores iguales y cambiá solo General o Punto rojo en 2 puntos. Compará precisión y comodidad durante varias sesiones antes de guardar el nuevo perfil.';}
+};
+document.getElementById('clear').onclick=()=>{
+  sessions=totalHits=totalAttempts=best=0;
+  history=[];
+  ['aimlab-sessions','aimlab-hits','aimlab-attempts','aimlab-best','aimlab-v2-hits','aimlab-history'].forEach(removeStore);
+  refreshResults();
+  refreshSmartPanel();
+};
+</script>
+</body></html>
